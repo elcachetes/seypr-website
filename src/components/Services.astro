@@ -1,0 +1,38 @@
+---
+import type { Service } from '../lib/store';
+import { iconSvg } from '../lib/icons';
+interface Props { services: Service[] }
+const { services } = Astro.props;
+---
+<section id="servicios" class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Servicios</p>
+      <h2>Todo lo que tu auto necesita</h2>
+      <p>Mecánica general para autos, camionetas y pickups de todas las marcas.</p>
+    </div>
+    <ul class="grid">
+      {services.map((s) => (
+        <li class="card">
+          <span class="card__icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={iconSvg(s.icon)} /></span>
+          <h3>{s.name}</h3>
+          {s.description && <p>{s.description}</p>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 1.6rem; display: grid; gap: .6rem; align-content: start;
+    transition: border-color .2s ease, transform .2s ease;
+  }
+  .card:hover { border-color: #f5a11c66; transform: translateY(-2px); }
+  .card__icon { width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; background: #f5a11c1a; color: var(--orange); margin-bottom: .4rem; }
+  .card__icon svg { width: 28px; height: 28px; }
+  h3 { font-size: 1.6rem; text-transform: uppercase; }
+  p { color: var(--muted); }
+</style>

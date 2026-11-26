@@ -1,0 +1,249 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getContent } from '../../lib/store';
+import { ICONS } from '../../lib/icons';
+
+const content = await getContent();
+const tab = Astro.url.searchParams.get('tab') ?? 'promos';
+const ok = Astro.url.searchParams.get('ok');
+const err = Astro.url.searchParams.get('err');
+const tabs = [
+  ['promos', 'Promociones', content.promos.length],
+  ['galeria', 'Fotos', content.gallery.length + 1],
+  ['servicios', 'Servicios', content.services.length],
+] as const;
+---
+<AdminLayout title="Panel">
+  <div class="admin">
+    <header class="admin-bar">
+      <div class="wrap">
+        <a class="admin-bar__brand" href="/admin"><img src="/images/logo-256.jpg" alt="" width="36" height="36" /> SeyPr <small>Panel</small></a>
+        <a class="link" href="/" target="_blank" rel="noopener">Ver sitio ↗</a>
+        <form method="post" action="/admin/logout"><button class="btn btn--ghost btn--sm" type="submit">Salir</button></form>
+      </div>
+    </header>
+
+    <main class="wrap admin-main">
+      <nav class="tabs" aria-label="Secciones del panel">
+        {tabs.map(([key, label, n]) => (
+          <a href={`/admin?tab=${key}`} aria-current={tab === key ? 'page' : undefined}>{label}<span>{n}</span></a>
+        ))}
+      </nav>
+
+      {ok && <p class="flash flash--ok" role="status">{ok}</p>}
+      {err && <p class="flash flash--err" role="alert">{err}</p>}
+
+      {/* ===================== PROMOCIONES ===================== */}
+      {tab === 'promos' && (
+        <>
+          <section class="panel">
+            <h2>Nueva promoción</h2>
+            <p class="hint">Sube el flyer o una foto de la promoción. Aparecerá primero en el sitio.</p>
+            <form class="a-form" method="post" action="/api/admin/promos" enctype="multipart/form-data">
+              <input type="hidden" name="action" value="create" />
+              <div class="a-grid">
+                <label class="a-field"><span>Título *</span><input name="title" required maxlength="80" placeholder="Servicio de frenos" /></label>
+                <label class="a-field"><span>Precio</span><input name="price" maxlength="40" placeholder="$2,400 + IVA" /></label>
+              </div>
+              <label class="a-field"><span>Descripción</span><textarea name="description" rows="2" maxlength="300" placeholder="Qué incluye, vigencia, restricciones…"></textarea></label>
+              <label class="a-field"><span>Imagen *</span><input type="file" name="image" accept="image/jpeg,image/png,image/webp" required /></label>
+              <div class="a-actions"><button class="btn btn--primary" type="submit">Agregar promoción</button></div>
+            </form>
+          </section>
+
+          <section class="panel">
+            <h2>Promociones ({content.promos.length})</h2>
+            <p class="hint">Desmarca “Visible” para ocultar una promoción sin borrarla.</p>
+            {content.promos.length === 0 && <p class="empty">No hay promociones. Agrega la primera arriba.</p>}
+            <ul class="items">
+              {content.promos.map((p, i) => (
+                <li class:list={['item', { 'item--off': !p.active }]}>
+                  <div class="item__img item__img--contain"><img src={p.image} alt="" loading="lazy" /></div>
+                  <div>
+                    <div class="item__top">
+                      <span class:list={['badge', p.active ? 'badge--on' : 'badge--off']}>{p.active ? 'Visible' : 'Oculta'}</span>
+                      <div class="a-actions">
+                        <form method="post" action="/api/admin/promos"><input type="hidden" name="id" value={p.id} /><button class="btn btn--icon" name="action" value="up" aria-label="Subir" disabled={i === 0}>↑</button></form>
+                        <form method="post" action="/api/admin/promos"><input type="hidden" name="id" value={p.id} /><button class="btn btn--icon" name="action" value="down" aria-label="Bajar" disabled={i === content.promos.length - 1}>↓</button></form>
+                      </div>
+                    </div>
+                    <form class="a-form" method="post" action="/api/admin/promos" enctype="multipart/form-data">
+                      <input type="hidden" name="id" value={p.id} />
+                      <div class="a-grid">
+                        <label class="a-field"><span>Título</span><input name="title" value={p.title} required maxlength="80" /></label>
+                        <label class="a-field"><span>Precio</span><input name="price" value={p.price} maxlength="40" /></label>
+                      </div>
+                      <label class="a-field"><span>Descripción</span><textarea name="description" rows="2" maxlength="300">{p.description}</textarea></label>
+                      <label class="a-field"><span>Cambiar imagen (opcional)</span><input type="file" name="image" accept="image/jpeg,image/png,image/webp" /></label>
+                      <label class="a-check"><input type="checkbox" name="active" checked={p.active} /> Visible en el sitio</label>
+                      <div class="a-actions">
+                        <button class="btn btn--primary btn--sm" name="action" value="update">Guardar cambios</button>
+                        <button class="btn btn--danger btn--sm" name="action" value="delete" formnovalidate data-confirm={`¿Eliminar la promoción “${p.title}”?`}>Eliminar</button>
+                      </div>
+                    </form>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
+
+      {/* ===================== FOTOS ===================== */}
+      {tab === 'galeria' && (
+        <>
+          <section class="panel">
+            <h2>Foto principal</h2>
+            <p class="hint">Es la foto grande de fondo al inicio del sitio. Funciona mejor horizontal.</p>
+            <div class="hero-edit">
+              <img src={content.hero} alt="Foto principal actual" />
+              <form class="a-form" method="post" action="/api/admin/gallery" enctype="multipart/form-data">
+                <input type="hidden" name="action" value="hero" />
+                <label class="a-field"><span>Nueva foto principal</span><input type="file" name="image" accept="image/jpeg,image/png,image/webp" required /></label>
+                <div class="a-actions"><button class="btn btn--primary" type="submit">Cambiar foto principal</button></div>
+              </form>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>Agregar fotos del taller</h2>
+            <p class="hint">Puedes elegir hasta 10 fotos a la vez. Se reducen de tamaño automáticamente antes de subirlas.</p>
+            <form class="a-form" method="post" action="/api/admin/gallery" enctype="multipart/form-data">
+              <input type="hidden" name="action" value="create" />
+              <label class="a-field"><span>Fotos *</span><input type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple required /></label>
+              <label class="a-field"><span>Descripción (opcional)</span><input name="caption" maxlength="120" placeholder="Ej. Cambio de balatas en pickup" /></label>
+              <div class="a-actions"><button class="btn btn--primary" type="submit">Subir fotos</button></div>
+            </form>
+          </section>
+
+          <section class="panel">
+            <h2>Galería ({content.gallery.length})</h2>
+            <p class="hint">La primera foto se muestra más grande en el sitio.</p>
+            {content.gallery.length === 0 && <p class="empty">No hay fotos en la galería.</p>}
+            <ul class="photo-grid">
+              {content.gallery.map((g, i) => (
+                <li class="photo">
+                  <img src={g.image} alt={g.caption} loading="lazy" />
+                  <form class="a-form" method="post" action="/api/admin/gallery">
+                    <input type="hidden" name="id" value={g.id} />
+                    <label class="a-field"><span>Descripción</span><input name="caption" value={g.caption} maxlength="120" /></label>
+                    <div class="a-actions">
+                      <button class="btn btn--primary btn--sm" name="action" value="update">Guardar</button>
+                      <button class="btn btn--icon" name="action" value="up" aria-label="Mover antes" disabled={i === 0}>←</button>
+                      <button class="btn btn--icon" name="action" value="down" aria-label="Mover después" disabled={i === content.gallery.length - 1}>→</button>
+                      <button class="btn btn--danger btn--sm" name="action" value="delete" data-confirm="¿Eliminar esta foto?">Eliminar</button>
+                    </div>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
+
+      {/* ===================== SERVICIOS ===================== */}
+      {tab === 'servicios' && (
+        <>
+          <section class="panel">
+            <h2>Nuevo servicio</h2>
+            <p class="hint">Los servicios también aparecen como opciones en el formulario de citas.</p>
+            <form class="a-form" method="post" action="/api/admin/services">
+              <input type="hidden" name="action" value="create" />
+              <div class="a-grid">
+                <label class="a-field"><span>Nombre *</span><input name="name" required maxlength="60" placeholder="Transmisión" /></label>
+                <label class="a-field"><span>Ícono</span>
+                  <select name="icon">{Object.entries(ICONS).map(([k, v]) => <option value={k}>{v.label}</option>)}</select>
+                </label>
+              </div>
+              <label class="a-field"><span>Descripción</span><textarea name="description" rows="2" maxlength="240"></textarea></label>
+              <div class="a-actions"><button class="btn btn--primary" type="submit">Agregar servicio</button></div>
+            </form>
+          </section>
+
+          <section class="panel">
+            <h2>Servicios ({content.services.length})</h2>
+            {content.services.length === 0 && <p class="empty">No hay servicios.</p>}
+            <ul class="items">
+              {content.services.map((s, i) => (
+                <li class="item item--service">
+                  <form class="a-form" method="post" action="/api/admin/services">
+                    <input type="hidden" name="id" value={s.id} />
+                    <div class="a-grid">
+                      <label class="a-field"><span>Nombre</span><input name="name" value={s.name} required maxlength="60" /></label>
+                      <label class="a-field"><span>Ícono</span>
+                        <select name="icon">{Object.entries(ICONS).map(([k, v]) => <option value={k} selected={k === s.icon}>{v.label}</option>)}</select>
+                      </label>
+                    </div>
+                    <label class="a-field"><span>Descripción</span><textarea name="description" rows="2" maxlength="240">{s.description}</textarea></label>
+                    <div class="a-actions">
+                      <button class="btn btn--primary btn--sm" name="action" value="update">Guardar</button>
+                      <button class="btn btn--icon" name="action" value="up" formnovalidate aria-label="Subir" disabled={i === 0}>↑</button>
+                      <button class="btn btn--icon" name="action" value="down" formnovalidate aria-label="Bajar" disabled={i === content.services.length - 1}>↓</button>
+                      <button class="btn btn--danger btn--sm" name="action" value="delete" formnovalidate data-confirm={`¿Eliminar el servicio “${s.name}”?`}>Eliminar</button>
+                    </div>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
+    </main>
+    <div class="uploading" aria-live="assertive">Subiendo… no cierres esta página</div>
+  </div>
+</AdminLayout>
+
+<script>
+  // Confirmación antes de eliminar
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-confirm]');
+    if (btn && !confirm(btn.dataset.confirm!)) e.preventDefault();
+  });
+
+  // Reduce las fotos en el navegador (máx. 1920 px, JPEG) antes de subirlas:
+  // las fotos del celular pesan 3-6 MB y así quedan en ~300-500 KB.
+  const MAX = 1920;
+  async function shrink(file: File): Promise<File> {
+    if (!file.type.startsWith('image/') || file.size < 400 * 1024) return file;
+    try {
+      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions);
+      const scale = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bmp.width * scale);
+      canvas.height = Math.round(bmp.height * scale);
+      canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.85));
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+    } catch {
+      return file;
+    }
+  }
+
+  document.querySelectorAll<HTMLFormElement>('form[enctype="multipart/form-data"]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      const submitter = (e as SubmitEvent).submitter as HTMLButtonElement | null;
+      const inputs = [...form.querySelectorAll<HTMLInputElement>('input[type="file"]')].filter((i) => i.files?.length);
+      if (!inputs.length) return; // sin fotos nuevas: envío normal
+      e.preventDefault();
+      document.body.classList.add('is-uploading');
+      try {
+        const fd = new FormData(form);
+        if (submitter?.name) fd.set(submitter.name, submitter.value);
+        for (const input of inputs) {
+          fd.delete(input.name);
+          for (const f of Array.from(input.files!).slice(0, 10)) fd.append(input.name, await shrink(f));
+        }
+        // El servidor responde con una redirección al panel con el mensaje de resultado
+        const res = await fetch(form.getAttribute('action')!, { method: 'POST', body: fd, credentials: 'same-origin' });
+        window.location.href = res.redirected ? res.url : `/admin?err=${encodeURIComponent('No se pudo subir la foto (' + res.status + ').')}`;
+      } catch {
+        document.body.classList.remove('is-uploading');
+        alert('No se pudo subir la foto. Revisa tu conexión e inténtalo de nuevo.');
+      }
+    });
+  });
+  // Al regresar con el botón "atrás" del navegador, quita el aviso de "Subiendo…"
+  window.addEventListener('pageshow', () => document.body.classList.remove('is-uploading'));
+</script>

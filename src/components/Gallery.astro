@@ -1,0 +1,104 @@
+---
+import Icon from './Icon.astro';
+import type { Photo } from '../lib/store';
+import { SITE } from '../lib/site';
+interface Props { photos: Photo[] }
+const { photos } = Astro.props;
+---
+<section id="galeria" class="section">
+  <div class="wrap about">
+    <div class="about__text">
+      <p class="eyebrow">Nuestro taller</p>
+      <h2>Experiencia que se nota en cada servicio</h2>
+      <p>Desde hace más de {SITE.years} años atendemos a las familias y trabajadores de Ciudad Juárez. Contamos con elevadores de dos postes y equipo para revisar tu vehículo a fondo.</p>
+      <ul class="checks">
+        <li><Icon name="check" />Te explicamos qué tiene tu auto antes de repararlo</li>
+        <li><Icon name="check" />Cotización clara, sin sorpresas</li>
+        <li><Icon name="check" />Atención directa por WhatsApp</li>
+      </ul>
+    </div>
+    {photos.length > 0 && (
+      <ul class="gallery">
+        {photos.map((p, i) => (
+          <li>
+            <button class="gallery__item" data-index={i} aria-label={`Ver foto: ${p.caption || 'taller'}`}>
+              <img src={p.image} alt={p.caption || 'Foto del taller SeyPr Automotriz'} loading="lazy" />
+              {p.caption && <span>{p.caption}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+
+  <dialog class="lightbox" aria-label="Foto ampliada">
+    <img alt="" />
+    <p class="lightbox__caption"></p>
+    <button class="lightbox__btn lightbox__close" aria-label="Cerrar"><Icon name="close" /></button>
+    <button class="lightbox__btn lightbox__prev" aria-label="Foto anterior"><Icon name="arrow-left" /></button>
+    <button class="lightbox__btn lightbox__next" aria-label="Foto siguiente"><Icon name="arrow-right" /></button>
+  </dialog>
+  <script type="application/json" id="gallery-data" set:html={JSON.stringify(photos.map((p) => ({ src: p.image, caption: p.caption }))).replace(/</g, '\\u003c')} />
+</section>
+
+<script>
+  const data: { src: string; caption: string }[] = JSON.parse(document.getElementById('gallery-data')?.textContent || '[]');
+  const dlg = document.querySelector<HTMLDialogElement>('.lightbox');
+  if (dlg && data.length) {
+    const img = dlg.querySelector('img')!;
+    const cap = dlg.querySelector<HTMLElement>('.lightbox__caption')!;
+    let i = 0;
+    const show = (n: number) => {
+      i = (n + data.length) % data.length;
+      img.src = data[i].src;
+      img.alt = data[i].caption || 'Foto del taller';
+      cap.textContent = data[i].caption;
+    };
+    document.querySelectorAll<HTMLButtonElement>('.gallery__item').forEach((b) =>
+      b.addEventListener('click', () => { show(Number(b.dataset.index)); dlg.showModal(); }),
+    );
+    dlg.querySelector('.lightbox__close')!.addEventListener('click', () => dlg.close());
+    dlg.querySelector('.lightbox__prev')!.addEventListener('click', () => show(i - 1));
+    dlg.querySelector('.lightbox__next')!.addEventListener('click', () => show(i + 1));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(i - 1);
+      if (e.key === 'ArrowRight') show(i + 1);
+    });
+  }
+</script>
+
+<style>
+  .about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .about__text { display: grid; gap: 1.1rem; position: sticky; top: 100px; }
+  .about__text h2 { font-size: clamp(2.2rem, 5vw, 3.4rem); text-transform: uppercase; }
+  .about__text > p { color: var(--muted); font-size: 1.1rem; }
+  .checks { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; gap: .8rem; }
+  .checks li { display: flex; gap: .7rem; align-items: start; font-weight: 600; }
+  .checks :global(svg) { width: 22px; height: 22px; color: var(--orange); flex: none; margin-top: 2px; }
+
+  .gallery { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .gallery li:first-child { grid-column: 1 / -1; }
+  .gallery li:first-child .gallery__item { aspect-ratio: 16 / 10; }
+  .gallery__item { all: unset; cursor: zoom-in; position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: var(--radius); overflow: hidden; background: var(--panel); }
+  .gallery__item:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+  .gallery__item img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+  .gallery__item:hover img { transform: scale(1.04); }
+  .gallery__item span { position: absolute; inset: auto 0 0; padding: 2rem 1rem .9rem; font-weight: 600; font-size: .95rem; background: linear-gradient(0deg, #000c, transparent); }
+
+  .lightbox { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; color: var(--text); }
+  .lightbox::backdrop { background: #000e; }
+  .lightbox[open] { display: grid; place-items: center; }
+  .lightbox img { max-width: min(1100px, 92vw); max-height: 80vh; object-fit: contain; border-radius: 10px; }
+  .lightbox__caption { position: fixed; bottom: 1.5rem; left: 0; right: 0; text-align: center; font-weight: 600; }
+  .lightbox__btn { position: fixed; width: 52px; height: 52px; border-radius: 50%; border: 0; background: #ffffff1a; color: #fff; padding: 13px; cursor: pointer; }
+  .lightbox__btn:hover { background: var(--orange); color: var(--orange-ink); }
+  .lightbox__close { top: 1rem; right: 1rem; }
+  .lightbox__prev { left: 1rem; top: 50%; translate: 0 -50%; }
+  .lightbox__next { right: 1rem; top: 50%; translate: 0 -50%; }
+
+  @media (max-width: 860px) {
+    .about { grid-template-columns: 1fr; }
+    .about__text { position: static; }
+  }
+</style>

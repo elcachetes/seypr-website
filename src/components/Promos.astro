@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+import type { Promo } from '../lib/store';
+import { waLink } from '../lib/site';
+interface Props { promos: Promo[] }
+const { promos } = Astro.props;
+---
+{promos.length > 0 && (
+  <section id="promociones" class="section section--alt">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Promociones</p>
+        <h2>Promociones vigentes</h2>
+        <p>Pregunta por WhatsApp para apartar tu promoción. Precios sujetos a cambio y al modelo de tu vehículo.</p>
+      </div>
+      <ul class="promos">
+        {promos.map((p) => (
+          <li class="promo">
+            <div class="promo__img"><img src={p.image} alt={p.title} loading="lazy" /></div>
+            <div class="promo__body">
+              <h3>{p.title}</h3>
+              {p.price && <p class="promo__price">{p.price}</p>}
+              {p.description && <p class="promo__desc">{p.description}</p>}
+              <a class="btn btn--wa" href={waLink(`Hola, me interesa la promoción: ${p.title}${p.price ? ` (${p.price})` : ''}.`)} target="_blank" rel="noopener"><Icon name="whatsapp" />La quiero</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .promos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; }
+  .promo { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+  .promo__img { aspect-ratio: 16 / 10; background: #000; }
+  .promo__img img { width: 100%; height: 100%; object-fit: contain; }
+  .promo__body { padding: 1.4rem 1.5rem 1.6rem; display: grid; gap: .55rem; flex: 1; align-content: start; }
+  .promo__body .btn { margin-top: .6rem; justify-self: start; }
+  h3 { font-size: 1.7rem; text-transform: uppercase; }
+  .promo__price { font: 800 2.1rem/1 var(--display); color: var(--orange); }
+  .promo__desc { color: var(--muted); }
+  @media (max-width: 380px) { .promos { grid-template-columns: 1fr; } }
+</style>

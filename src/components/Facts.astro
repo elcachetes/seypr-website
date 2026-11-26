@@ -1,0 +1,119 @@
+---
+import Icon from './Icon.astro';
+import { FACTS } from '../data/facts';
+// El primer dato se elige del lado del navegador según el día del año (cambia cada día).
+---
+<section id="datos" class="section section--alt facts">
+  <div class="wrap facts__inner">
+    <div class="section-head">
+      <p class="eyebrow">¿Sabías que…?</p>
+      <h2>Datos del mundo automotriz</h2>
+      <p>Historia, curiosidades y consejos que cambian solos cada pocos segundos.</p>
+    </div>
+
+    <div class="fact" aria-roledescription="carrusel" aria-label="Datos automotrices">
+      <div class="fact__card" aria-live="polite">
+        <div class="fact__meta"><span class="fact__tag"></span><span class="fact__year"></span></div>
+        <h3 class="fact__title"></h3>
+        <p class="fact__text"></p>
+      </div>
+      <div class="fact__controls">
+        <button class="fact__btn" data-dir="-1" aria-label="Dato anterior"><Icon name="arrow-left" /></button>
+        <div class="fact__progress" aria-hidden="true"><span></span></div>
+        <span class="fact__count"></span>
+        <button class="fact__btn fact__pause" aria-label="Pausar">❚❚</button>
+        <button class="fact__btn" data-dir="1" aria-label="Dato siguiente"><Icon name="arrow-right" /></button>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="facts-data" set:html={JSON.stringify(FACTS).replace(/</g, '\\u003c')} />
+  <noscript>
+    <div class="wrap"><p><strong>{FACTS[0].title}:</strong> {FACTS[0].text}</p></div>
+  </noscript>
+</section>
+
+<script>
+  type Fact = { tag: string; year?: string; title: string; text: string };
+  const facts: Fact[] = JSON.parse(document.getElementById('facts-data')!.textContent!);
+  const root = document.querySelector<HTMLElement>('.fact')!;
+  const card = root.querySelector<HTMLElement>('.fact__card')!;
+  const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
+  const bar = $('.fact__progress span');
+  const pauseBtn = $('.fact__pause');
+  const DURATION = 9000;
+
+  const now = new Date();
+  const dayOfYear = Math.floor((+now - +new Date(now.getFullYear(), 0, 0)) / 864e5);
+  let i = dayOfYear % facts.length; // "dato del día"
+  let timer: number | undefined;
+  let paused = false;
+
+  function render() {
+    const f = facts[i];
+    card.classList.remove('is-in');
+    void card.offsetWidth;
+    $('.fact__tag').textContent = f.tag;
+    $('.fact__year').textContent = f.year ?? '';
+    $('.fact__title').textContent = f.title;
+    $('.fact__text').textContent = f.text;
+    $('.fact__count').textContent = `${i + 1} / ${facts.length}`;
+    card.classList.add('is-in');
+    restartBar();
+  }
+  function restartBar() {
+    bar.style.animation = 'none';
+    void bar.offsetWidth;
+    bar.style.animation = paused ? 'none' : `fact-progress ${DURATION}ms linear forwards`;
+  }
+  function go(dir: number) { i = (i + dir + facts.length) % facts.length; render(); schedule(); }
+  function schedule() {
+    clearTimeout(timer);
+    if (!paused) timer = window.setTimeout(() => go(1), DURATION);
+  }
+  function setPaused(p: boolean) {
+    paused = p;
+    pauseBtn.textContent = p ? '▶' : '❚❚';
+    pauseBtn.setAttribute('aria-label', p ? 'Reanudar' : 'Pausar');
+    restartBar();
+    schedule();
+  }
+
+  root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.dir))));
+  pauseBtn.addEventListener('click', () => setPaused(!paused));
+  // Pausa mientras el usuario está leyendo con el mouse encima o con el teclado dentro
+  root.addEventListener('mouseenter', () => { clearTimeout(timer); bar.style.animationPlayState = 'paused'; });
+  root.addEventListener('mouseleave', () => { if (!paused) { restartBar(); schedule(); } });
+  document.addEventListener('visibilitychange', () => (document.hidden ? clearTimeout(timer) : schedule()));
+
+  render();
+  schedule();
+</script>
+
+<style>
+  .facts { position: relative; overflow: hidden; }
+  .facts::before {
+    content: ''; position: absolute; right: -60px; top: -60px; width: 320px; height: 320px; opacity: .06;
+    background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 80px 80px;
+    transform: rotate(12deg);
+  }
+  .facts__inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .facts .section-head { margin: 0; }
+  .fact { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: var(--radius); padding: clamp(1.5rem, 4vw, 2.5rem); display: grid; gap: 1.75rem; }
+  .fact__card { display: grid; gap: .8rem; min-height: 210px; align-content: start; }
+  .fact__card.is-in { animation: fact-in .45s ease both; }
+  .fact__meta { display: flex; gap: .8rem; align-items: center; }
+  .fact__tag { font-weight: 700; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--orange-ink); background: var(--orange); padding: .3rem .6rem; border-radius: 6px; }
+  .fact__year { font: 800 2.2rem/1 var(--display); color: var(--orange); }
+  .fact__title { font-size: clamp(1.8rem, 3.5vw, 2.4rem); text-transform: uppercase; }
+  .fact__text { color: #d4d4d1; font-size: 1.15rem; max-width: 60ch; }
+  .fact__controls { display: flex; align-items: center; gap: .6rem; }
+  .fact__progress { flex: 1; height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .fact__progress span { display: block; height: 100%; width: 0; background: var(--orange); }
+  .fact__count { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .9rem; min-width: 4.5ch; text-align: center; }
+  .fact__btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--text); padding: 11px; cursor: pointer; font-size: .8rem; display: grid; place-items: center; }
+  .fact__btn:hover { border-color: var(--orange); color: var(--orange); }
+  @keyframes fact-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fact-progress { from { width: 0; } to { width: 100%; } }
+  @media (max-width: 860px) { .facts__inner { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .fact__progress { display: none; } }
+</style>

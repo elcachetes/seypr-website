@@ -1,0 +1,20 @@
+services:
+  seypr:
+    build:
+      context: .
+      args:
+        # Tu dominio, sin https:// (ej. seyprautomotriz.com). Déjalo vacío si pruebas en local.
+        SITE_DOMAIN: ${SITE_DOMAIN:-}
+    container_name: seypr-web
+    restart: unless-stopped
+    ports:
+      - "4321:4321"
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Define ADMIN_PASSWORD en el archivo .env}
+      SESSION_SECRET: ${SESSION_SECRET:?Define SESSION_SECRET en el archivo .env}
+    volumes:
+      # Aquí viven promociones, servicios y fotos subidas: respáldalo.
+      - seypr-data:/data
+
+volumes:
+  seypr-data:

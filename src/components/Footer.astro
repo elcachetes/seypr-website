@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+import { SITE, waLink } from '../lib/site';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <div class="footer__brand">
+      <img src="/images/logo-256.jpg" alt="Logotipo de SeyPr Automotriz" width="72" height="72" loading="lazy" />
+      <p>Más de {SITE.years} años de experiencia en mecánica automotriz en Ciudad Juárez.</p>
+    </div>
+    <div class="footer__social">
+      <a href={SITE.facebook} target="_blank" rel="noopener" aria-label="Facebook de SeyPr Automotriz"><Icon name="facebook" /></a>
+      <a href={waLink()} target="_blank" rel="noopener" aria-label="WhatsApp"><Icon name="whatsapp" /></a>
+      <a href={`tel:${SITE.phoneTel}`} aria-label="Llamar"><Icon name="phone" /></a>
+    </div>
+  </div>
+  <div class="wrap footer__legal">
+    <span>© {year} {SITE.name}. {SITE.address.full}</span>
+  </div>
+</footer>
+
+<a class="wa-float" href={waLink('Hola, quiero información sobre un servicio.')} target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><Icon name="whatsapp" /></a>
+
+<style>
+  .footer { border-top: 1px solid var(--line); padding: 3rem 0 2rem; }
+  .footer__inner { display: flex; justify-content: space-between; gap: 2rem; align-items: center; flex-wrap: wrap; }
+  .footer__brand { display: flex; gap: 1.1rem; align-items: center; max-width: 520px; }
+  .footer__brand img { border-radius: 12px; }
+  .footer__brand p { color: var(--muted); }
+  .footer__social { display: flex; gap: .7rem; }
+  .footer__social a { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); padding: 12px; }
+  .footer__social a:hover { border-color: var(--orange); color: var(--orange); }
+  .footer__legal { margin-top: 2rem; padding-top: 1.4rem; border-top: 1px solid var(--line); color: #77777c; font-size: .9rem; }
+  .wa-float {
+    position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 40; width: 60px; height: 60px; border-radius: 50%;
+    background: var(--wa); color: #fff; display: grid; place-items: center; padding: 14px;
+    box-shadow: 0 8px 24px #0008; transition: transform .15s ease;
+  }
+  .wa-float:hover { transform: scale(1.06); }
+</style>

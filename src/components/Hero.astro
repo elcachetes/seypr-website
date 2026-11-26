@@ -1,0 +1,53 @@
+---
+import Icon from './Icon.astro';
+import { SITE, waLink } from '../lib/site';
+interface Props { image: string }
+const { image } = Astro.props;
+---
+<section id="inicio" class="hero">
+  <img class="hero__bg" src={image} alt="Vehículo en el elevador del taller SeyPr Automotriz" fetchpriority="high" />
+  <div class="wrap hero__content">
+    <p class="eyebrow">Taller mecánico · Ciudad Juárez</p>
+    <h1>Más de {SITE.years} años<br /><span>cuidando tu auto</span></h1>
+    <p class="hero__lead">Frenos, afinación, suspensión, aire acondicionado y más. Diagnóstico honesto, precio claro y el trato de un taller de confianza.</p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="#cotizar"><Icon name="quote" />Cotiza en línea</a>
+      <a class="btn btn--ghost" href="#cita"><Icon name="calendar" />Agenda tu cita</a>
+    </div>
+    <ul class="hero__facts">
+      <li><strong>+{SITE.years}</strong><span>años de experiencia</span></li>
+      <li><a href={waLink('Hola, quiero información sobre un servicio.')} target="_blank" rel="noopener"><strong>{SITE.phoneDisplay}</strong><span>Teléfono y WhatsApp</span></a></li>
+      <li><a href="#ubicacion"><strong>Av. Ejército Nal.</strong><span>11155, Cd. Juárez</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; min-height: min(88vh, 820px); display: grid; align-items: end; overflow: hidden; isolation: isolate; }
+  .hero__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; z-index: -2; }
+  .hero::after {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background:
+      linear-gradient(90deg, #0f0f10 0%, #0f0f10e8 34%, #0f0f1080 62%, #0f0f1033 100%),
+      linear-gradient(0deg, #0f0f10 0%, transparent 35%);
+  }
+  .hero__content { padding: 7rem 0 3.5rem; display: grid; gap: 1.4rem; max-width: 1180px; }
+  h1 { font-size: clamp(3rem, 8.5vw, 6.2rem); text-transform: uppercase; max-width: 12ch; }
+  h1 span { color: var(--orange); }
+  .hero__lead { max-width: 52ch; font-size: clamp(1.05rem, 2vw, 1.25rem); color: #d9d9d6; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: .4rem; }
+  .hero__facts {
+    list-style: none; padding: 0; margin: 2.5rem 0 0; display: grid; grid-template-columns: repeat(3, max-content); gap: 2.5rem;
+    border-top: 1px solid #ffffff22; padding-top: 1.5rem;
+  }
+  .hero__facts a { text-decoration: none; }
+  .hero__facts strong { display: block; font: 700 1.7rem/1 var(--display); color: var(--orange); text-transform: uppercase; }
+  .hero__facts span { color: var(--muted); font-size: .95rem; }
+  @media (max-width: 720px) {
+    .hero { min-height: auto; }
+    .hero::after { background: linear-gradient(0deg, #0f0f10 18%, #0f0f10cc 60%, #0f0f1066 100%); }
+    .hero__content { padding-top: 9rem; }
+    .hero__facts { grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .hero__facts li:last-child { grid-column: 1 / -1; }
+  }
+</style>

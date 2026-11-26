@@ -1,0 +1,59 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { checkPassword, startSession, isLoggedIn, tooManyAttempts, recordFailure, clearFailures } from '../../lib/auth';
+
+let error = '';
+let ip = 'desconocida';
+try { ip = Astro.clientAddress; } catch {}
+
+if (isLoggedIn(Astro.cookies)) return Astro.redirect('/admin');
+
+if (Astro.request.method === 'POST') {
+  if (tooManyAttempts(ip)) {
+    error = 'Demasiados intentos. Espera 15 minutos e inténtalo de nuevo.';
+  } else {
+    const form = await Astro.request.formData();
+    const password = String(form.get('password') ?? '');
+    try {
+      if (checkPassword(password)) {
+        clearFailures(ip);
+        const proto = Astro.request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
+        const secure = proto ? proto === 'https' : Astro.url.protocol === 'https:';
+        startSession(Astro.cookies, secure);
+        return Astro.redirect('/admin', 303);
+      }
+      recordFailure(ip);
+      error = 'Contraseña incorrecta.';
+    } catch (e: any) {
+      error = e?.message ?? 'Error de configuración.';
+    }
+  }
+}
+---
+<AdminLayout title="Entrar">
+  <main class="login">
+    <form method="post" class="login__card">
+      <img src="/images/logo-256.jpg" alt="SeyPr Automotriz" width="88" height="88" />
+      <h1>Panel de administración</h1>
+      <p>Cambia fotos, promociones y servicios del sitio.</p>
+      {error && <p class="flash flash--err" role="alert">{error}</p>}
+      <label class="a-field">
+        <span>Contraseña</span>
+        <input type="password" name="password" required autocomplete="current-password" autofocus />
+      </label>
+      <button class="btn btn--primary" type="submit">Entrar</button>
+      <a href="/" class="back">← Volver al sitio</a>
+    </form>
+  </main>
+</AdminLayout>
+
+<style>
+  .login { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; background: radial-gradient(circle at 50% 0%, #2a1d08, var(--bg) 60%); }
+  .login__card { width: min(400px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 2.2rem; display: grid; gap: 1rem; text-align: center; }
+  .login__card img { margin: 0 auto; border-radius: 16px; }
+  .login__card h1 { font-size: 2rem; text-transform: uppercase; }
+  .login__card p { color: var(--muted); }
+  .login__card .a-field { text-align: left; }
+  .login__card .flash { margin: 0; }
+  .back { color: var(--muted); font-size: .92rem; }
+</style>

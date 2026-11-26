@@ -1,0 +1,210 @@
+---
+import Icon from './Icon.astro';
+import { SITE } from '../lib/site';
+import type { Service } from '../lib/store';
+interface Props { services: Service[] }
+const { services } = Astro.props;
+const year = new Date().getFullYear() + 1;
+const tipos = ['Automóvil / sedán', 'Hatchback', 'SUV / camioneta', 'Pickup', 'Van / minivan', 'Otro'];
+const horas = ['9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+---
+<section class="section">
+  <div class="wrap forms">
+    <!-- ================= COTIZACIÓN ================= -->
+    <form id="cotizar" class="form" data-kind="cotizacion" novalidate>
+      <div class="form__head">
+        <span class="form__icon"><Icon name="quote" /></span>
+        <div>
+          <h2>Cotiza en línea</h2>
+          <p>Cuéntanos qué le pasa a tu vehículo y te respondemos con un precio.</p>
+        </div>
+      </div>
+
+      <div class="fields">
+        <label class="field field--full"><span>Nombre *</span><input name="Nombre" required autocomplete="name" maxlength="80" /></label>
+        <label class="field field--full"><span>Teléfono *</span><input name="Teléfono" type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9 +()-]{10,}" maxlength="20" placeholder="656 000 0000" /></label>
+        <label class="field field--full"><span>Vehículo *</span>
+          <select name="Vehículo" required>
+            <option value="">Tipo de vehículo…</option>
+            {tipos.map((t) => <option>{t}</option>)}
+          </select>
+        </label>
+        <label class="field"><span>Marca *</span><input name="Marca" required maxlength="40" placeholder="Nissan" /></label>
+        <label class="field"><span>Modelo *</span><input name="Modelo" required maxlength="40" placeholder="Versa" /></label>
+        <label class="field"><span>Año *</span><input name="Año" type="number" required min="1950" max={year} inputmode="numeric" placeholder="2018" /></label>
+        <label class="field field--full"><span>Descripción de la falla *</span><textarea name="Descripción de falla" required rows="4" maxlength="1000" placeholder="Ej. rechinan los frenos al detenerme, se calienta el motor…"></textarea></label>
+      </div>
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <button class="btn btn--primary" type="submit"><Icon name="whatsapp" />Enviar cotización</button>
+      <p class="form__note">Se abrirá WhatsApp con tu solicitud y también nos llega una copia por correo.</p>
+      <p class="form__status" role="status"></p>
+    </form>
+
+    <!-- ================= CITA ================= -->
+    <form id="cita" class="form" data-kind="cita" novalidate>
+      <div class="form__head">
+        <span class="form__icon"><Icon name="calendar" /></span>
+        <div>
+          <h2>Agenda tu cita</h2>
+          <p>Elige el día y la hora que te acomoden; te confirmamos por WhatsApp.</p>
+        </div>
+      </div>
+
+      <div class="fields">
+        <label class="field field--full"><span>Nombre *</span><input name="Nombre" required autocomplete="name" maxlength="80" /></label>
+        <label class="field field--full"><span>Teléfono *</span><input name="Teléfono" type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9 +()-]{10,}" maxlength="20" placeholder="656 000 0000" /></label>
+        <label class="field field--full"><span>Vehículo (marca, modelo y año) *</span><input name="Vehículo" required maxlength="80" placeholder="Chevrolet Aveo 2016" /></label>
+        <label class="field field--full"><span>Servicio *</span>
+          <select name="Servicio" required>
+            <option value="">Selecciona un servicio…</option>
+            {services.map((s) => <option>{s.name}</option>)}
+            <option>Diagnóstico / no sé qué tiene</option>
+            <option>Otro</option>
+          </select>
+        </label>
+        <label class="field"><span>Fecha *</span><input name="Fecha" type="date" required /></label>
+        <label class="field"><span>Hora *</span>
+          <select name="Hora" required>
+            <option value="">Hora…</option>
+            {horas.map((h) => <option>{h}</option>)}
+          </select>
+        </label>
+        <label class="field field--full"><span>Comentarios</span><textarea name="Comentarios" rows="3" maxlength="600"></textarea></label>
+      </div>
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <button class="btn btn--primary" type="submit"><Icon name="whatsapp" />Solicitar cita</button>
+      <p class="form__note">La cita queda apartada cuando te la confirmemos por WhatsApp.</p>
+      <p class="form__status" role="status"></p>
+    </form>
+  </div>
+  <div id="form-config" hidden data-wa={SITE.whatsapp} data-email={SITE.email}></div>
+</section>
+
+<script>
+  const cfg = document.getElementById('form-config')!.dataset;
+  const WA = cfg.wa!;
+  const EMAIL = cfg.email!;
+  const TITLES: Record<string, string> = {
+    cotizacion: 'Solicitud de cotización',
+    cita: 'Solicitud de cita',
+  };
+
+  // La fecha mínima de la cita es hoy (hora local)
+  const today = new Date();
+  const iso = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  document.querySelectorAll<HTMLInputElement>('input[type="date"]').forEach((d) => (d.min = iso));
+
+  function fmtDate(v: string) {
+    const [y, m, d] = v.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  document.querySelectorAll<HTMLFormElement>('form[data-kind]').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('.form__status')!;
+    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const kind = form.dataset.kind!;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.className = 'form__status';
+      status.textContent = '';
+
+      if (!form.checkValidity()) {
+        form.classList.add('was-validated');
+        const bad = form.querySelector<HTMLElement>(':invalid');
+        bad?.focus();
+        status.classList.add('is-err');
+        status.textContent = 'Revisa los campos marcados en rojo.';
+        return;
+      }
+      const data = new FormData(form);
+      if (String(data.get('_honey') || '')) return; // bot
+      data.delete('_honey');
+
+      const entries: [string, string][] = [];
+      data.forEach((v, k) => {
+        let val = String(v).trim();
+        if (!val) return;
+        if (k === 'Fecha') val = fmtDate(val);
+        entries.push([k, val]);
+      });
+
+      // 1) WhatsApp — se abre en el mismo clic para que el navegador no lo bloquee
+      const title = TITLES[kind];
+      const msg = `*${title} – SeyPr Automotriz*\n\n` + entries.map(([k, v]) => `*${k}:* ${v}`).join('\n');
+      const waUrl = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+      const win = window.open(waUrl, '_blank');
+      if (win) win.opener = null;
+
+      // 2) Copia por correo (FormSubmit)
+      btn.disabled = true;
+      status.textContent = 'Enviando copia por correo…';
+      let mailOk = false;
+      try {
+        const res = await fetch(`https://formsubmit.co/ajax/${EMAIL}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            _subject: `${title}: ${entries[0]?.[1] ?? ''}`,
+            _template: 'table',
+            _captcha: 'false',
+            Tipo: title,
+            ...Object.fromEntries(entries),
+          }),
+        });
+        const json = await res.json().catch(() => ({}));
+        mailOk = res.ok && String(json.success) === 'true';
+      } catch {
+        mailOk = false;
+      }
+      btn.disabled = false;
+
+      status.classList.add(mailOk ? 'is-ok' : 'is-err');
+      status.innerHTML = mailOk
+        ? '¡Listo! Recibimos tu solicitud. Si WhatsApp no se abrió, <a target="_blank" rel="noopener">toca aquí para enviarla</a>.'
+        : 'No pudimos enviar la copia por correo. Envíanos la solicitud por WhatsApp: <a target="_blank" rel="noopener">toca aquí</a>.';
+      status.querySelector('a')!.href = waUrl;
+      if (mailOk) {
+        form.reset();
+        form.classList.remove('was-validated');
+      }
+      if (!win && !mailOk) window.location.href = waUrl;
+    });
+  });
+</script>
+
+<style>
+  .forms { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+  .form { background: var(--panel); border: 1px solid var(--line); border-radius: calc(var(--radius) + 4px); padding: clamp(1.5rem, 3.5vw, 2.25rem); display: grid; gap: 1.25rem; scroll-margin-top: 90px; }
+  .form__head { display: flex; gap: 1rem; align-items: start; }
+  .form__icon { width: 52px; height: 52px; flex: none; border-radius: 12px; background: var(--orange); color: var(--orange-ink); display: grid; place-items: center; padding: 13px; }
+  .form__head h2 { font-size: clamp(2rem, 4vw, 2.6rem); text-transform: uppercase; }
+  .form__head p { color: var(--muted); }
+  .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; }
+  #cita .fields { grid-template-columns: 1fr 1fr; }
+  .field { display: grid; gap: .35rem; }
+  .field--full { grid-column: 1 / -1; }
+  .field span { font-weight: 600; font-size: .92rem; }
+  .field input, .field select, .field textarea {
+    width: 100%; min-height: 48px; padding: .7rem .9rem; border-radius: 10px;
+    border: 1px solid #3a3a40; background: #121214; color: var(--text); font: inherit; font-size: 1rem;
+  }
+  .field textarea { resize: vertical; }
+  .field input::placeholder, .field textarea::placeholder { color: #6e6e74; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px #f5a11c33; }
+  .field input[type="date"] { color-scheme: dark; }
+  .was-validated :is(input, select, textarea):invalid { border-color: var(--err); }
+  .form .btn { justify-self: start; }
+  .form__note { color: var(--muted); font-size: .9rem; margin-top: -.4rem; }
+  .form__status:empty { display: none; }
+  .form__status { font-weight: 600; padding: .8rem 1rem; border-radius: 10px; background: #ffffff0d; }
+  .form__status.is-ok { background: #3ccf7a1f; color: #8ff0b6; }
+  .form__status.is-err { background: #ff6b5b1f; color: #ffb3aa; }
+  .form__status :global(a) { color: inherit; font-weight: 700; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  @media (max-width: 960px) { .forms { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) {
+    .fields, #cita .fields { grid-template-columns: 1fr; }
+    .form .btn { justify-self: stretch; }
+  }
+</style>

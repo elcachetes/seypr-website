@@ -1,0 +1,55 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Services from '../components/Services.astro';
+import Promos from '../components/Promos.astro';
+import Gallery from '../components/Gallery.astro';
+import Facts from '../components/Facts.astro';
+import Forms from '../components/Forms.astro';
+import Location from '../components/Location.astro';
+import Footer from '../components/Footer.astro';
+import { getContent } from '../lib/store';
+import { SITE } from '../lib/site';
+
+// Se lee en cada visita, así los cambios del panel se ven al instante.
+const content = await getContent();
+const h = Astro.request.headers;
+const host = h.get('x-forwarded-host')?.split(',')[0] || h.get('host') || Astro.url.host;
+const origin = `${h.get('x-forwarded-proto')?.split(',')[0] || 'https'}://${host}`;
+const promos = content.promos.filter((p) => p.active);
+Astro.response.headers.set('Cache-Control', 'no-cache');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AutoRepair',
+  name: SITE.name,
+  telephone: SITE.phoneTel,
+  email: SITE.email,
+  image: `${origin}/images/logo.jpg`,
+  url: origin,
+  sameAs: [SITE.facebook],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: SITE.address.street,
+    addressLocality: 'Ciudad Juárez',
+    addressRegion: 'Chihuahua',
+    postalCode: SITE.address.zip,
+    addressCountry: 'MX',
+  },
+};
+---
+<Layout>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
+  <Header />
+  <main>
+    <Hero image={content.hero} />
+    <Services services={content.services} />
+    <Promos promos={promos} />
+    <Gallery photos={content.gallery} />
+    <Facts />
+    <Forms services={content.services} />
+    <Location />
+  </main>
+  <Footer />
+</Layout>

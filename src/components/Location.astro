@@ -1,0 +1,51 @@
+---
+import Icon from './Icon.astro';
+import { SITE, MAP_EMBED, MAP_DIRECTIONS, MAP_OPEN, waLink } from '../lib/site';
+---
+<section id="ubicacion" class="section section--alt">
+  <div class="wrap loc">
+    <div class="loc__info">
+      <p class="eyebrow">Ubicación</p>
+      <h2>Visítanos</h2>
+      <ul class="loc__list">
+        <li><Icon name="pin" /><div><strong>{SITE.address.street}</strong><span>{SITE.address.city} C.P. {SITE.address.zip}</span></div></li>
+        <li><Icon name="phone" /><div><strong><a href={`tel:${SITE.phoneTel}`}>{SITE.phoneDisplay}</a></strong><span>Teléfono y WhatsApp</span></div></li>
+        <li><Icon name="mail" /><div><strong><a href={`mailto:${SITE.email}`}>{SITE.email}</a></strong><span>Correo</span></div></li>
+      </ul>
+      <div class="loc__actions">
+        <a class="btn btn--primary" href={MAP_DIRECTIONS} target="_blank" rel="noopener"><Icon name="route" />Cómo llegar</a>
+        <a class="btn btn--wa" href={waLink('Hola, voy en camino al taller.')} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp</a>
+      </div>
+      <a class="loc__open" href={MAP_OPEN} target="_blank" rel="noopener">Abrir en Google Maps</a>
+    </div>
+    <div class="loc__map">
+      <iframe
+        src={MAP_EMBED}
+        title={`Mapa: ${SITE.address.full}`}
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen></iframe>
+    </div>
+  </div>
+</section>
+
+<style>
+  .loc { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .loc__info { display: grid; gap: 1.3rem; }
+  .loc__info h2 { font-size: clamp(2.4rem, 5vw, 3.6rem); text-transform: uppercase; }
+  .loc__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.1rem; }
+  .loc__list li { display: flex; gap: .9rem; align-items: start; }
+  .loc__list :global(svg) { width: 24px; height: 24px; color: var(--orange); flex: none; margin-top: 3px; }
+  .loc__list strong { display: block; font-size: 1.1rem; overflow-wrap: anywhere; }
+  .loc__list strong a { text-decoration: none; }
+  .loc__list strong a:hover { color: var(--orange); }
+  .loc__list span { color: var(--muted); }
+  .loc__actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: .4rem; }
+  .loc__open { color: var(--muted); font-size: .95rem; }
+  .loc__map { border-radius: calc(var(--radius) + 4px); overflow: hidden; border: 1px solid var(--line); aspect-ratio: 4 / 3; background: var(--panel); }
+  .loc__map iframe { width: 100%; height: 100%; border: 0; filter: grayscale(.2) contrast(1.05); }
+  @media (max-width: 860px) {
+    .loc { grid-template-columns: 1fr; }
+    .loc__map { aspect-ratio: 1 / 1; }
+  }
+</style>

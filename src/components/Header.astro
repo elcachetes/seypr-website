@@ -1,0 +1,77 @@
+---
+import Icon from './Icon.astro';
+import { SITE, waLink } from '../lib/site';
+const links = [
+  ['#servicios', 'Servicios'],
+  ['#promociones', 'Promociones'],
+  ['#galeria', 'Taller'],
+  ['#cotizar', 'Cotizar'],
+  ['#cita', 'Citas'],
+  ['#ubicacion', 'Ubicación'],
+];
+---
+<header class="header">
+  <div class="wrap header__inner">
+    <a href="#inicio" class="brand" aria-label={`${SITE.name}, inicio`}>
+      <img src="/images/logo-256.jpg" alt="" width="44" height="44" />
+      <span><b>SeyPr</b> Automotriz</span>
+    </a>
+    <nav id="menu" class="nav" aria-label="Principal">
+      {links.map(([href, label]) => <a href={href}>{label}</a>)}
+      <a class="btn btn--primary nav__cta" href={`tel:${SITE.phoneTel}`}><Icon name="phone" />{SITE.phoneDisplay}</a>
+    </nav>
+    <a class="btn btn--wa header__wa" href={waLink('Hola, quiero información sobre un servicio.')} target="_blank" rel="noopener"><Icon name="whatsapp" /><span>WhatsApp</span></a>
+    <button class="menu-btn" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
+      <Icon name="menu" />
+    </button>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.menu-btn')!;
+  const nav = document.getElementById('menu')!;
+  const set = (open: boolean) => {
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    nav.classList.toggle('is-open', open);
+  };
+  btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+  nav.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) set(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+</script>
+
+<style>
+  .header {
+    position: sticky; top: 0; z-index: 50;
+    background: #0f0f10e6; backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .header__inner { display: flex; align-items: center; gap: 1.5rem; min-height: 72px; }
+  .brand { display: flex; align-items: center; gap: .7rem; text-decoration: none; font: 600 1.35rem/1 var(--display); text-transform: uppercase; letter-spacing: .03em; margin-right: auto; }
+  .brand img { border-radius: 10px; }
+  .brand b { color: var(--orange); font-weight: 800; }
+  .nav { display: flex; align-items: center; gap: 1.6rem; }
+  .nav a:not(.btn) { text-decoration: none; font-weight: 600; color: var(--muted); padding: .4rem 0; border-bottom: 2px solid transparent; }
+  .nav a:not(.btn):hover { color: var(--text); border-color: var(--orange); }
+  .nav__cta { min-height: 42px; padding: .6rem 1.1rem; }
+  .header__wa { display: none; }
+  .menu-btn { display: none; background: none; border: 0; color: var(--text); width: 48px; height: 48px; padding: 10px; cursor: pointer; }
+
+  @media (max-width: 1020px) {
+    .menu-btn { display: block; }
+    .header__wa { display: inline-flex; min-height: 42px; padding: .6rem 1rem; }
+    .nav {
+      position: absolute; inset: 72px 0 auto; flex-direction: column; align-items: stretch; gap: 0;
+      background: var(--bg-2); border-bottom: 1px solid var(--line); padding: .5rem 1.25rem 1.25rem;
+      display: none;
+    }
+    .nav.is-open { display: flex; }
+    .nav a:not(.btn) { padding: .95rem 0; border-bottom: 1px solid var(--line); }
+    .nav__cta { margin-top: 1rem; }
+  }
+  @media (max-width: 480px) {
+    .header__wa span { display: none; }
+    .header__wa { padding: .6rem .75rem; }
+    .brand span { font-size: 1.15rem; }
+  }
+</style>
