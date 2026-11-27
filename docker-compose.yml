@@ -1,20 +1,29 @@
+# Pensado para Coolify (Build Pack: Docker Compose). Coolify pone su proxy (Traefik)
+# delante con HTTPS, así que aquí NO se publican puertos ni se fija container_name.
+# Configura el dominio del servicio "seypr" en Coolify como: https://tudominio.com:4321
 services:
   seypr:
     build:
       context: .
       args:
-        # Tu dominio, sin https:// (ej. seyprautomotriz.com). Déjalo vacío si pruebas en local.
-        SITE_DOMAIN: ${SITE_DOMAIN:-}
-    container_name: seypr-web
+        # Tu dominio, sin https:// (ej. seyprautomotriz.com). Es necesario detrás del proxy
+        # para que Astro confíe en X-Forwarded-* (IP real del cliente y URL correcta).
+        SITE_DOMAIN: ${SITE_DOMAIN:?Define SITE_DOMAIN (dominio sin https://)}
     restart: unless-stopped
-    ports:
-      - "4321:4321"
+    expose:
+      - "4321"
     environment:
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Define ADMIN_PASSWORD en el archivo .env}
-      SESSION_SECRET: ${SESSION_SECRET:?Define SESSION_SECRET en el archivo .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Define ADMIN_PASSWORD}
+      SESSION_SECRET: ${SESSION_SECRET:?Define SESSION_SECRET (openssl rand -hex 32)}
     volumes:
       # Aquí viven promociones, servicios y fotos subidas: respáldalo.
       - seypr-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4321/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
 
 volumes:
   seypr-data:

@@ -1,0 +1,32 @@
+// Datos que rotan en la sección "¿Sabías que…?". Edita, agrega o quita los que quieras.
+export type Fact = { tag: 'Historia' | 'Curiosidad' | 'Tip'; year?: string; title: string; text: string };
+
+export const FACTS: Fact[] = [
+  { tag: 'Historia', year: '1886', title: 'El primer automóvil', text: 'Karl Benz patentó el Benz Patent-Motorwagen, un triciclo con motor de gasolina considerado el primer automóvil moderno.' },
+  { tag: 'Historia', year: '1888', title: 'El primer viaje largo', text: 'Bertha Benz manejó unos 100 km con sus hijos para demostrar que el invento de su esposo funcionaba. En el camino compró combustible en una farmacia.' },
+  { tag: 'Historia', year: '1908', title: 'El Ford Modelo T', text: 'Ford lanzó el Modelo T, el auto que puso a millones de familias sobre ruedas. Se fabricaron más de 15 millones de unidades.' },
+  { tag: 'Historia', year: '1913', title: 'La línea de ensamble', text: 'Ford instaló la línea de ensamble móvil y el tiempo para armar un Modelo T bajó de unas 12 horas a cerca de hora y media.' },
+  { tag: 'Historia', year: '1902', title: 'Frenos de disco', text: 'Frederick Lanchester patentó un freno de disco en Inglaterra. Se volvieron comunes en autos de calle hasta las décadas de 1950 y 1960.' },
+  { tag: 'Historia', year: '1912', title: 'Adiós a la manivela', text: 'Cadillac introdujo el arranque eléctrico. Antes, el motor se encendía girando una manivela al frente del auto.' },
+  { tag: 'Historia', year: '1939', title: 'Aire acondicionado', text: 'Packard fue de las primeras marcas en ofrecer aire acondicionado de fábrica en un auto de producción.' },
+  { tag: 'Historia', year: '1959', title: 'El cinturón de tres puntos', text: 'El ingeniero de Volvo Nils Bohlin creó el cinturón de tres puntos. Volvo liberó la patente para que cualquier marca pudiera usarlo.' },
+  { tag: 'Historia', year: '1978', title: 'Frenos ABS', text: 'Mercedes-Benz y Bosch ofrecieron el sistema antibloqueo (ABS) electrónico moderno, que evita que las llantas se bloqueen al frenar fuerte.' },
+  { tag: 'Historia', year: '1996', title: 'Llega el OBD-II', text: 'En Estados Unidos se volvió obligatorio el conector de diagnóstico OBD-II. Es el puerto donde hoy conectamos el escáner para leer fallas.' },
+  { tag: 'Historia', year: '1962', title: 'Hecho en México', text: 'El decreto de integración automotriz exigió que los autos vendidos en México tuvieran al menos 60 % de partes nacionales, lo que impulsó la industria automotriz del país.' },
+  { tag: 'Curiosidad', title: 'Miles de piezas', text: 'Un auto moderno tiene alrededor de 30,000 piezas si se cuentan hasta los tornillos más pequeños.' },
+  { tag: 'Curiosidad', title: 'Computadoras sobre ruedas', text: 'Un auto actual puede llevar más de 50 módulos electrónicos que controlan desde el motor hasta los vidrios eléctricos.' },
+  { tag: 'Curiosidad', title: 'El motor no aprovecha todo', text: 'Un motor de gasolina convierte en movimiento solo entre 25 % y 35 % de la energía del combustible; el resto se pierde, sobre todo como calor.' },
+  { tag: 'Curiosidad', title: 'Calor en los frenos', text: 'En una frenada fuerte, los discos pueden superar los 500 °C. Por eso el líquido de frenos debe soportar altas temperaturas.' },
+  { tag: 'Curiosidad', title: 'El olor a auto nuevo', text: 'Viene de compuestos que liberan plásticos, adhesivos y telas del interior. Desaparece poco a poco con el tiempo.' },
+  { tag: 'Curiosidad', title: 'México fabrica autos', text: 'México está entre los principales productores de vehículos del mundo y exporta la mayor parte de lo que fabrica.' },
+  { tag: 'Tip', title: 'Revisa la presión de las llantas', text: 'Hazlo una vez al mes y con las llantas frías. Una llanta baja gasta más gasolina y se desgasta antes.' },
+  { tag: 'Tip', title: 'El aceite tiene fecha', text: 'Aunque manejes poco, el aceite se degrada con el tiempo. Cámbialo según el kilometraje o el tiempo que indique tu manual, lo que ocurra primero.' },
+  { tag: 'Tip', title: 'Escucha tus frenos', text: 'Si rechinan o sientes vibración en el pedal, revisa balatas y discos cuanto antes. Esperar puede dañar el disco y salir más caro.' },
+  { tag: 'Tip', title: 'Testigo de "check engine"', text: 'Si se enciende fijo, hazte un diagnóstico pronto. Si parpadea, reduce la velocidad y llévalo al taller: puede haber una falla seria.' },
+  { tag: 'Tip', title: 'Batería y temperaturas', text: 'El frío y el calor extremos de Ciudad Juárez desgastan la batería. Revísala antes del invierno y del verano.' },
+  { tag: 'Tip', title: 'Anticongelante todo el año', text: 'El anticongelante también protege del sobrecalentamiento y la corrosión. Nunca abras el radiador con el motor caliente.' },
+  { tag: 'Tip', title: 'Usa el aire en invierno', text: 'Enciende el aire acondicionado unos minutos cada mes, aun en invierno, para lubricar el compresor y cuidar sus sellos.' },
+  { tag: 'Tip', title: 'Alineación y balanceo', text: 'Si el volante vibra o el auto se va de lado, revisa alineación y balanceo. Tus llantas durarán más.' },
+  { tag: 'Tip', title: 'Limpiaparabrisas', text: 'El sol y el polvo resecan las plumas. Cámbialas cuando dejen rayas en el vidrio, normalmente cada 6 a 12 meses.' },
+  { tag: 'Tip', title: 'Calienta sin acelerar', text: 'En las mañanas frías basta con 30 a 60 segundos de motor encendido; después maneja suave los primeros kilómetros.' },
+];

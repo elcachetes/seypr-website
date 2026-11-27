@@ -1,0 +1,44 @@
+{
+  "hero": "/images/taller-jeep.jpg",
+  "promos": [
+    {
+      "id": "promo-frenos",
+      "title": "Servicio de frenos",
+      "price": "$2,400 + IVA",
+      "description": "Revisión y servicio completo del sistema de frenos. Aplican restricciones.",
+      "image": "/images/promo-frenos.jpg",
+      "active": true
+    },
+    {
+      "id": "promo-aire",
+      "title": "Aire acondicionado",
+      "price": "Desde $850 MXN",
+      "description": "Revisión, diagnóstico y carga de gas del aire acondicionado.",
+      "image": "/images/promo-aire.jpg",
+      "active": true
+    },
+    {
+      "id": "promo-invierno",
+      "title": "Servicio de invierno",
+      "price": "$325",
+      "description": "Anticongelante, revisión de calefacción y revisión del sistema de enfriamiento.",
+      "image": "/images/promo-invierno.jpg",
+      "active": true
+    }
+  ],
+  "gallery": [
+    { "id": "foto-jeep", "image": "/images/taller-jeep.jpg", "caption": "Camioneta en el elevador" },
+    { "id": "foto-nissan", "image": "/images/taller-nissan.jpg", "caption": "Servicio de mantenimiento" },
+    { "id": "foto-sedan", "image": "/images/taller-sedan.jpg", "caption": "Revisión de suspensión y frenos" }
+  ],
+  "services": [
+    { "id": "serv-frenos", "name": "Frenos", "description": "Balatas, discos, tambores, líquido y revisión completa del sistema.", "icon": "frenos" },
+    { "id": "serv-afinacion", "name": "Afinación", "description": "Bujías, filtros, limpieza de inyectores y cuerpo de aceleración.", "icon": "afinacion" },
+    { "id": "serv-aceite", "name": "Cambio de aceite", "description": "Aceite y filtro de la especificación correcta para tu motor.", "icon": "aceite" },
+    { "id": "serv-suspension", "name": "Suspensión", "description": "Amortiguadores, rótulas, terminales, bujes y dirección.", "icon": "suspension" },
+    { "id": "serv-aire", "name": "Aire acondicionado", "description": "Diagnóstico, detección de fugas y carga de gas.", "icon": "aire" },
+    { "id": "serv-enfriamiento", "name": "Sistema de enfriamiento", "description": "Radiador, bomba de agua, termostato, mangueras y anticongelante.", "icon": "enfriamiento" },
+    { "id": "serv-diagnostico", "name": "Diagnóstico por computadora", "description": "Lectura de códigos con escáner y revisión de fallas.", "icon": "diagnostico" },
+    { "id": "serv-electrico", "name": "Sistema eléctrico", "description": "Batería, alternador, marcha y fallas eléctricas.", "icon": "bateria" }
+  ]
+}

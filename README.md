@@ -46,30 +46,39 @@ data/
 
 Si `content.json` no existe, el sitio arranca con el contenido inicial de `src/data/seed.json`. **Respalda esa carpeta** para no perder promociones ni fotos.
 
-## Producción con Docker
+## Producción en VPS con Coolify (Ubuntu 22.04)
+
+1. En Coolify: **+ New → Application → Public/Private Repository** y elige este repo, rama `main`.
+2. **Build Pack: Docker Compose** (usa `docker-compose.yml`; el volumen de datos queda creado solo).
+3. En **Environment Variables** define:
+
+   | Variable | Valor |
+   |---|---|
+   | `SITE_DOMAIN` | Tu dominio sin `https://`, ej. `seyprautomotriz.com` |
+   | `ADMIN_PASSWORD` | Contraseña del panel `/admin` |
+   | `SESSION_SECRET` | Cadena larga aleatoria: `openssl rand -hex 32` |
+
+4. En el servicio `seypr`, pon el dominio como **`https://seyprautomotriz.com:4321`** (el `:4321` le dice a Coolify a qué puerto interno mandar el tráfico; el sitio queda en el 443 normal con HTTPS de Let's Encrypt). Si quieres también `www`, agrégalo separado por coma.
+5. En tu DNS, crea registros **A** para `@` y `www` apuntando a la IP del VPS.
+6. **Deploy.**
+
+Notas importantes:
+
+- `SITE_DOMAIN` se usa **al compilar**: si cambias de dominio, cámbialo y vuelve a desplegar. Sin él, detrás del proxy el sitio no ve la IP real de los visitantes y el bloqueo por contraseñas incorrectas afectaría a todos.
+- El volumen `seypr-data` (montado en `/data`) guarda promociones, servicios y fotos; sobrevive a los redeploys. Respáldalo desde **Persistent Storage / Backups** en Coolify o con el comando de abajo.
+- Para subir fotos grandes no hay que configurar nada en Traefik (no limita el tamaño por defecto).
+
+Respaldo manual del volumen (en el VPS; usa `docker volume ls | grep seypr` para ver el nombre exacto que le puso Coolify):
 
 ```bash
-cp .env.example .env
-# Edita .env: ADMIN_PASSWORD y SESSION_SECRET (genera uno con: openssl rand -hex 32)
-docker compose up -d --build
+docker run --rm -v NOMBRE_DEL_VOLUMEN:/data -v "$PWD":/backup alpine tar czf /backup/seypr-data.tgz -C /data .
 ```
 
-Queda en `http://TU_SERVIDOR:4321`. Ponlo detrás de tu proxy con HTTPS (Nginx Proxy Manager, Caddy, Traefik o Cloudflare Tunnel) apuntando al puerto 4321.
-
-Ejemplo con Caddy:
-
-```
-seyprautomotriz.com {
-  reverse_proxy 127.0.0.1:4321
-}
-```
-
-Si usas Nginx, sube el límite de tamaño para las fotos: `client_max_body_size 50m;`
-
-Respaldo del volumen:
+### Probar la imagen en local
 
 ```bash
-docker run --rm -v seypr_seypr-data:/data -v "$PWD":/backup alpine tar czf /backup/seypr-data.tgz -C /data .
+docker build --build-arg SITE_DOMAIN=localhost -t seypr .
+docker run --rm -p 4321:4321 -e ADMIN_PASSWORD=prueba -e SESSION_SECRET=$(openssl rand -hex 32) -v seypr-data:/data seypr
 ```
 
 ## Desarrollo local
